@@ -1,0 +1,27 @@
+{
+  "profile": {
+    "name": "Your Name",
+    "bio": "All my groups and channels in one place. Tap a card to join.",
+    "photo": "",
+    "footer": "Made with love"
+  },
+  "sections": [
+    {
+      "title": "Join my groups",
+      "links": [
+        { "type": "whatsapp", "label": "WhatsApp Group", "note": "Daily updates and discussion", "url": "https://chat.whatsapp.com/XXXXXXXX" },
+        { "type": "telegram", "label": "Telegram Group", "note": "Chat with the community", "url": "https://t.me/your_group" }
+      ]
+    },
+    {
+      "title": "Follow my channels",
+      "links": [
+        { "type": "whatsapp", "label": "WhatsApp Channel", "note": "Announcements only", "url": "https://whatsapp.com/channel/XXXXXXXX" },
+        { "type": "telegram", "label": "Telegram Channel", "note": "News and files", "url": "https://t.me/your_channel" },
+        { "type": "youtube", "label": "YouTube", "note": "Videos", "url": "https://youtube.com/@yourchannel" },
+        { "type": "instagram", "label": "Instagram", "note": "Photos and reels", "url": "https://instagram.com/yourid" }
+      ]
+    }
+  ]
+}
+
