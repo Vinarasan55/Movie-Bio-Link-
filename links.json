@@ -2,7 +2,8 @@
   "profile": {
     "name": "Sky_HD_MovieZ",
     "bio": "All my groups and channels in one place. Tap a card to join.",
-    "photo": "https://drive.google.com/file/d/10Owg4Xh7X4I3AaTNsKM-43Pb9KXEAGXN/view?usp=drivesdk",
+      "photo": "https://drive.google.com/uc?export=view&id=10Owg4Xh7X4I3AaTNsKM-43Pb9KXEAGXN",
+
     "footer": "Made with love"
   },
   "sections": [
@@ -18,7 +19,7 @@
       "links": [
         { "type": "whatsapp", "label": "WhatsApp Channel", "note": "Announcements only", "url": "https://whatsapp.com/channel/0029Va5QUCLIHphD3WCfEi2F" },
         { "type": "telegram", "label": "Telegram Channel", "note": "News and files", "url": "https://telegram.me/Sky_HD_MovieZ" },
-        { "type": "youtube", "label": "YouTube", "note": "Videos", "url": "" },
+        { "type": "youtube", "label": "How To Download", "note": "Watch Video Before Downloading", "url": "https://wro3awo.s.gy/SkyMovies" },
         { "type": "instagram", "label": "Instagram", "note": "Photos and reels", "url": "" }
       ]
     }
