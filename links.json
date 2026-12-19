@@ -9,19 +9,48 @@
     {
       "title": "Join my groups",
       "links": [
-        { "type": "whatsapp", "label": "WhatsApp Request Group", "note": "Daily updates and discussion", "url": "https://chat.whatsapp.com/LMs9tEQfGfT683ZbeAPX4h" },
-        { "type": "telegram", "label": "Telegram Request Group", "note": "Chat with the community", "url": "https://telegram.me/+1dqplhFpiDZmNzc1" }
+        {
+          "type": "whatsapp",
+          "label": "WhatsApp Request Group",
+          "note": "Daily updates and discussion",
+          "url": "https://chat.whatsapp.com/LMs9tEQfGfT683ZbeAPX4h"
+        },
+        {
+          "type": "telegram",
+          "label": "Telegram Request Group",
+          "note": "Chat with the community",
+          "url": "https://telegram.me/+1dqplhFpiDZmNzc1"
+        }
       ]
     },
     {
       "title": "Follow my channels",
       "links": [
-        { "type": "whatsapp", "label": "WhatsApp Channel", "note": "Announcements only", "url": "https://whatsapp.com/channel/0029Va5QUCLIHphD3WCfEi2F" },
-        { "type": "telegram", "label": "Telegram Channel", "note": "News and files", "url": "https://telegram.me/Sky_HD_MovieZ" },
-        { "type": "youtube", "label": "How To Download", "note": "Watch Video Before Downloading", "url": "https://wro3awo.s.gy/SkyMovies" },
-        { "type": "instagram", "label": "Instagram", "note": "Photos and reels", "url": "" }
+        {
+          "type": "whatsapp",
+          "label": "WhatsApp Channel",
+          "note": "Announcements only",
+          "url": "https://whatsapp.com/channel/0029Va5QUCLIHphD3WCfEi2F"
+        },
+        {
+          "type": "telegram",
+          "label": "Telegram Channel",
+          "note": "News and files",
+          "url": "https://telegram.me/Sky_HD_MovieZ"
+        },
+        {
+          "type": "youtube",
+          "label": "How To Download",
+          "note": "Watch Video Before Downloading",
+          "url": "https://wro3awo.s.gy/SkyMovies"
+        },
+        {
+          "type": "instagram",
+          "label": "Instagram",
+          "note": "Photos and reels",
+          "url": ""
+        }
       ]
     }
   ]
 }
-
