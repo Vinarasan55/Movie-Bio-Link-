@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin | Links</title>
+<style>
+:root{--bg:#0b0d22;--panel:#151837;--line:#2a2f63;--text:#f2f3ff;--muted:#a3a8cc;--accent:#5b6bff}
+*{box-sizing:border-box;margin:0}
+body{font-family:system-ui,-apple-system,"Segoe UI",sans-serif;background:var(--bg);color:var(--text);padding:20px;line-height:1.45}
+main{max-width:760px;margin:0 auto;padding-bottom:110px}
+h1{font-size:24px;margin-bottom:4px}
+h2{font-size:16px;margin-bottom:12px}
+.sub{color:var(--muted);font-size:14px;margin-bottom:20px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px;margin-bottom:16px}
+label{display:block;font-size:12.5px;color:var(--muted);margin-bottom:4px}
+input,select,textarea{width:100%;background:#0e1030;color:var(--text);border:1px solid var(--line);border-radius:10px;padding:10px 12px;font:inherit;font-size:15px}
+input:focus,select:focus,textarea:focus{outline:2px solid var(--accent);border-color:transparent}
+.grid{display:grid;gap:10px;grid-template-columns:1fr 1fr}
+.full{grid-column:1/-1}
+.link{border:1px solid var(--line);border-radius:12px;padding:12px;margin-top:10px;background:#101336}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+button{font:inherit;font-size:14px;cursor:pointer;border-radius:10px;border:1px solid var(--line);background:#1d2150;color:var(--text);padding:8px 12px}
+button:hover{border-color:var(--accent)}
+button.primary{background:var(--accent);border-color:var(--accent);font-weight:600}
+button.danger{color:#ff8b8b}
+.secname{font-size:17px;font-weight:700}
+.bar{position:fixed;left:0;right:0;bottom:0;background:rgba(11,13,34,.95);border-top:1px solid var(--line);padding:12px 20px;backdrop-filter:blur(10px)}
+.bar .in{max-width:760px;margin:0 auto;display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+#status{flex:1;font-size:14px;color:var(--muted);min-width:140px}
+#status.ok{color:#6ee7a0}#status.err{color:#ff8b8b}
+details summary{cursor:pointer;font-weight:600;margin-bottom:12px}
+small{color:var(--muted);font-size:12.5px;display:block;margin-top:8px}
+@media(max-width:520px){.grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main>
+  <h1>Links admin</h1>
+  <p class="sub">Edit your page, then press Save. Changes go live in about a minute.</p>
+
+  <details class="panel" id="cfgBox">
+    <summary>GitHub connection</summary>
+    <div class="grid">
+      <div><label>GitHub username</label><input id="owner" autocomplete="off"></div>
+      <div><label>Repository name</label><input id="repo" autocomplete="off"></div>
+      <div><label>Branch</label><input id="branch" value="main"></div>
+      <div><label>Access token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_..."></div>
+    </div>
+    <div class="row"><button id="saveCfg">Save connection</button></div>
+    <small>Token is stored only in this browser. Use a fine-grained token with Contents: Read and write, for this one repo only.</small>
+  </details>
+
+  <section class="panel">
+    <h2>Profile</h2>
+    <div class="grid">
+      <div><label>Name</label><input id="p_name"></div>
+      <div><label>Photo file or URL (optional)</label><input id="p_photo" placeholder="me.jpg"></div>
+      <div class="full"><label>Bio</label><textarea id="p_bio" rows="2"></textarea></div>
+      <div class="full"><label>Footer text</label><input id="p_footer"></div>
+    </div>
+  </section>
+
+  <div id="secs"></div>
+  <button id="addSec">+ Add section</button>
+</main>
+
+<div class="bar"><div class="in">
+  <span id="status">Loading...</span>
+  <button id="dl">Download JSON</button>
+  <a href="index.html" target="_blank" style="color:var(--muted);font-size:14px">View page</a>
+  <button class="primary" id="save">Save to GitHub</button>
+</div></div>
+
+<script>
+const $=id=>document.getElementById(id);
+const TYPES=["whatsapp","telegram","instagram","youtube","link"];
+let data={profile:{},sections:[]},sha=null;
+let cfg=JSON.parse(localStorage.getItem("gh_cfg")||"{}");
+
+["owner","repo","branch","token"].forEach(k=>{if(cfg[k])$(k).value=cfg[k]});
+if(!cfg.token)$("cfgBox").open=true;
+$("saveCfg").onclick=()=>{
+  cfg={owner:$("owner").value.trim(),repo:$("repo").value.trim(),branch:$("branch").value.trim()||"main",token:$("token").value.trim()};
+  localStorage.setItem("gh_cfg",JSON.stringify(cfg));
+  status("Connection saved. Loading...");load();
+};
+
+function status(t,c){const s=$("status");s.textContent=t;s.className=c||""}
+const api=()=>`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/links.json`;
+const hdr=()=>({Authorization:"Bearer "+cfg.token,Accept:"application/vnd.github+json"});
+const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,"")),c=>c.charCodeAt(0)));
+const b64e=s=>btoa(String.fromCharCode(...new TextEncoder().encode(s)));
+
+async function load(){
+  try{
+    if(cfg.token&&cfg.owner&&cfg.repo){
+      const r=await fetch(api()+"?ref="+encodeURIComponent(cfg.branch||"main"),{headers:hdr(),cache:"no-store"});
+      if(!r.ok)throw new Error("GitHub said "+r.status+". Check username, repo, branch and token.");
+      const j=await r.json();sha=j.sha;data=JSON.parse(b64d(j.content));
+      status("Loaded from GitHub","ok");
+    }else{
+      const r=await fetch("links.json",{cache:"no-store"});data=await r.json();
+      status("Loaded local file. Add GitHub connection to enable saving.");
+    }
+  }catch(e){status(e.message||"Could not load","err")}
+  data.profile=data.profile||{};data.sections=data.sections||[];
+  fillProfile();draw();
+}
+
+function fillProfile(){
+  [["name","p_name"],["photo","p_photo"],["bio","p_bio"],["footer","p_footer"]].forEach(([k,id])=>{
+    $(id).value=data.profile[k]||"";
+    $(id).oninput=e=>data.profile[k]=e.target.value;
+  });
+}
+
+function field(label,val,fn,cls,type){
+  const d=document.createElement("div");if(cls)d.className=cls;
+  const l=document.createElement("label");l.textContent=label;
+  const i=document.createElement("input");i.value=val||"";if(type)i.type=type;i.oninput=e=>fn(e.target.value);
+  d.append(l,i);return d;
+}
+function btn(text,fn,cls){const b=document.createElement("button");b.textContent=text;b.type="button";if(cls)b.className=cls;b.onclick=fn;return b}
+function move(arr,i,d){const j=i+d;if(j<0||j>=arr.length)return;[arr[i],arr[j]]=[arr[j],arr[i]];draw()}
+
+function draw(){
+  const root=$("secs");root.innerHTML="";
+  data.sections.forEach((s,si)=>{
+    const p=document.createElement("section");p.className="panel";
+    const g=document.createElement("div");g.className="grid";
+    g.appendChild(field("Section title",s.title,v=>s.title=v,"full"));
+    p.appendChild(g);
+    (s.links=s.links||[]).forEach((l,li)=>{
+      const box=document.createElement("div");box.className="link";
+      const lg=document.createElement("div");lg.className="grid";
+      const td=document.createElement("div");
+      const tl=document.createElement("label");tl.textContent="Type";
+      const sel=document.createElement("select");
+      TYPES.forEach(t=>{const o=document.createElement("option");o.value=o.textContent=t;if(t===l.type)o.selected=true;sel.appendChild(o)});
+      sel.onchange=e=>l.type=e.target.value;td.append(tl,sel);
+      lg.append(td,field("Name",l.label,v=>l.label=v),field("Short note",l.note,v=>l.note=v,"full"),field("Link (URL)",l.url,v=>l.url=v,"full","url"));
+      box.appendChild(lg);
+      const r=document.createElement("div");r.className="row";
+      r.append(btn("Up",()=>move(s.links,li,-1)),btn("Down",()=>move(s.links,li,1)),btn("Delete",()=>{s.links.splice(li,1);draw()},"danger"));
+      box.appendChild(r);p.appendChild(box);
+    });
+    const r=document.createElement("div");r.className="row";
+    r.append(btn("+ Add link",()=>{s.links.push({type:"whatsapp",label:"",note:"",url:"https://"});draw()}),
+      btn("Section up",()=>move(data.sections,si,-1)),btn("Section down",()=>move(data.sections,si,1)),
+      btn("Delete section",()=>{if(confirm("Delete this whole section?")){data.sections.splice(si,1);draw()}},"danger"));
+    p.appendChild(r);root.appendChild(p);
+  });
+}
+$("addSec").onclick=()=>{data.sections.push({title:"New section",links:[]});draw()};
+
+$("dl").onclick=()=>{
+  const a=document.createElement("a");
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(data,null,2)],{type:"application/json"}));
+  a.download="links.json";a.click();
+};
+
+$("save").onclick=async()=>{
+  if(!cfg.token||!cfg.owner||!cfg.repo){$("cfgBox").open=true;return status("Add GitHub connection first","err")}
+  status("Saving...");
+  try{
+    const body={message:"Update links",content:b64e(JSON.stringify(data,null,2)+"\n"),branch:cfg.branch||"main"};
+    if(sha)body.sha=sha;
+    const r=await fetch(api(),{method:"PUT",headers:{...hdr(),"Content-Type":"application/json"},body:JSON.stringify(body)});
+    if(!r.ok){const e=await r.json().catch(()=>({}));throw new Error("Save failed ("+r.status+"): "+(e.message||""))}
+    sha=(await r.json()).content.sha;
+    status("Saved. Live in about a minute.","ok");
+  }catch(e){status(e.message,"err")}
+};
+
+load();
+</script>
+</body>
+</html>
